@@ -22,8 +22,8 @@ const QR_TTL = 120; // 二维码有效期（秒）
 
 // 定时任务（免费版最多 5 条 cron，每次调用最多 50 个子请求，所以拆成 4 段）
 const CRON_CONCEPT = '10 17 * * *'; // 北京 01:10 —— 概念 VIP
-const CRON_SVIP = '20 17 * * *'; // 北京 01:20 —— 豪华 VIP 5 档 + 金币批次 A
-const CRON_COIN = '40 18 * * *'; // 北京 02:40 —— 金币批次 B + 兑换
+const CRON_SVIP = '18 22 * * *'; // 北京 06:18 —— 豪华 VIP 5 档 + 金币批次 A
+const CRON_COIN = '12 23 * * *'; // 北京 07:12 —— 金币批次 B + 兑换
 const CRON_CHEST = '*/10 * * * *'; // 每 10 分钟 —— 宝箱 + 餐补
 
 export default {

@@ -78,13 +78,35 @@ function hexToDec(hex) {
 }
 
 /**
- * 设备标识：与插件 Ue() 保持一致
- *   uuid = userid（guid）
- *   mid  = 十进制(md5(userid))
- *   dfid = '-'（插件未注册设备时的默认值，服务端实测可用）
+ * 已在本机插件注册成功的设备（兜底常量，按 userid 匹配）。
+ * 优先使用账号记录里自带的 device（KV 持久化），没有再回退到这里，
+ * 最后才现场现算。换设备/换号时改 KV 即可，不必动这段代码。
+ */
+const PERSISTED_DEVICES = {
+  '1387118657': {
+    guid: 'e48cdf58cfeea25f6cb1bf1f5c7fab5d',
+    mid: '142555776527555161591261651323951009200',
+    dfid: '0ioRt93JmlUA2a0VPr2sXOEQ',
+    uuid: 'e48cdf58cfeea25f6cb1bf1f5c7fab5d',
+  },
+};
+
+/**
+ * 设备标识，优先级：
+ *   1. user.device（KV 账号记录自带的持久化设备）
+ *   2. PERSISTED_DEVICES[userid]（内置兜底设备）
+ *   3. 现算：uuid=userid，mid=十进制(md5(userid))，dfid='-'
  */
 export function deriveDevice(user) {
   const userid = String(user?.userid || '');
+  const saved = user?.device || PERSISTED_DEVICES[userid];
+  if (saved && saved.mid) {
+    return {
+      dfid: saved.dfid || '-',
+      mid: saved.mid,
+      uuid: saved.uuid || saved.guid || userid || '-',
+    };
+  }
   return {
     dfid: '-',
     mid: userid ? hexToDec(cryptoMd5(userid)) : hexToDec(cryptoMd5(String(user?.token || ''))),
